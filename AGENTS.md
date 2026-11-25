@@ -93,7 +93,9 @@ that project's own `AGENTS.md`.
   speak Wayland) dies with `Authorization required, but no authorization
   protocol specified`. `.local/bin/xsel` is a tracked shim that discovers the
   cookie before exec'ing the real binary; `~/.bashrc.local` (untracked) also
-  exports `XAUTHORITY` and a discovered `WAYLAND_DISPLAY` for new shells.
+  exports `XAUTHORITY`/`WAYLAND_DISPLAY` and merges the cookie into
+  `~/.Xauthority`, the fallback Xlib reads when `XAUTHORITY` is unset (that is
+  what covers helpers spawned with a minimal environment).
 - macOS side: Ghostty reads the same `~/.config/ghostty/config`
   (`macos-option-as-alt = left` keeps left Option as Alt/Meta so tmux
   `M-h`/`M-l` work; right Option still composes accents); install there with
