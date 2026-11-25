@@ -104,6 +104,19 @@ that project's own `AGENTS.md`.
   WezTerm is used. macOS reserves `Ctrl+Space` for input-source switching,
   which would swallow the tmux prefix — disable that shortcut on the Mac if
   `C-Space` stops working.
+- Known limits, measured 2026-11-26: **Command+Tab is single-step.** The cmd
+  layer maps it to `(unmod (lctl) lalt tab)`, so kanata taps Alt and KWin's
+  switcher commits on every press — holding Command only holds Ctrl, so the
+  overlay never stays open to cycle. For cycling use Option+Tab (a real held
+  Alt) or CapsLock-hold+Tab (Super; KWin's `Walk Through Windows` also binds
+  `Meta+Tab`). In a terminal Command+C/V arrive as Ctrl+C/V (SIGINT, quoted
+  insert), so copy is drag-select (tmux copies on release) and paste is
+  Ctrl+Shift+V or tmux `C-Space C-p`. App-aware remappers (Kinto/xkeysnail,
+  Toshy/keyd, xremap) can send Ctrl+Shift only inside terminals and can map
+  Cmd+Tab, but on Wayland they need a compositor helper (Toshy ships a KWin
+  script; keyd app mappers have had stuck-modifier bugs) — kanata is
+  kernel-level and cannot see which window has focus. Revisit only if a real
+  terminal Cmd+V becomes worth that complexity.
 - `~/.config/kxkbrc` must **not** set xkb Alt/Ctrl options anymore — that would
   remap kanata's output a second time. It was deleted (KDE defaults: us/pc105).
 - Ops: `systemctl --user status kanata`, `journalctl --user -u kanata`,
