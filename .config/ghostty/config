@@ -1,0 +1,13 @@
+font-family = JetBrainsMono Nerd Font
+font-size = 16
+theme = Catppuccin Mocha
+
+# macOS: left Option sends Alt/Meta (ESC+key) so tmux M-h / M-l and Alt+word
+# jumps work; the right Option still composes accents. Matches WezTerm's
+# setting and the kanata Option key on vago. Ignored on Linux.
+macos-option-as-alt = left
+
+# Linux (vago): kanata turns the Command-position key into Ctrl, so
+# terminal-level actions use the Command+Shift row. Ghostty's defaults are
+# already ctrl+shift+c/v/t/w/n, so nothing extra is needed here.
+# macOS uses Ghostty's built-in super+ (= Cmd) bindings.

@@ -50,13 +50,25 @@ that project's own `AGENTS.md`.
   `Cmd+Space`→`Alt+F1` (launcher), `Cmd+←/→`→`Home`/`End`, `Cmd+↑/↓`→
   `Ctrl+Home/End`, `Option+←/→`→`Ctrl+←/→` (word jump), `Option+Backspace`/
   `Option+Delete`→`Ctrl+Backspace`/`Ctrl+Delete` (word delete).
+- Terminal on vago is **Ghostty**, installed per-user as a flatpak built locally
+  from Ghostty's in-tree manifest (`com.mitchellh.ghostty`, branch `tip`,
+  origin `ghostty-origin`): it is not on Flathub and Fedora 45 does not package
+  it. `~/tmp/build-ghostty.sh` drives `flatpak-builder` from `adb-fold6` with
+  the GNOME 50 SDK (zig is built in-sandbox); the manifest's
+  `--filesystem=home:ro` was changed to `--filesystem=home`. Remove with
+  `flatpak uninstall --user com.mitchellh.ghostty`. Config is
+  `~/.config/ghostty/config` (tracked, stowed) and is symlinked into the
+  sandbox at `~/.var/app/com.mitchellh.ghostty/config/ghostty`. Theme names are
+  Ghostty's iTerm2 set, e.g. `Catppuccin Mocha` (not `catppuccin-mocha`). KDE's
+  default terminal lives in `kdeglobals`: `TerminalApplication=flatpak run
+  com.mitchellh.ghostty` and `TerminalService=com.mitchellh.ghostty.desktop`.
+  Konsole is kept installed but unpinned from the icons-only task manager.
 - Terminal apps on vago: the Command key **is** Ctrl by the time any terminal
-  sees it, so terminal-level actions use the Command+Shift row — Konsole's
+  sees it, so terminal-level actions use the Command+Shift row — Ghostty's
   `Ctrl+Shift+C/V/T/W` (copy/paste/new tab/close tab). GUI apps use plain
   Command. No terminal can restore a real Cmd modifier on Linux; only kanata
   can, and only for GUI apps. Warp was rejected (account/cloud, rpm-only on an
-  immutable host, own workflow) in favour of Konsole on vago + WezTerm on the
-  Mac.
+  immutable host, own workflow).
 - tmux (shared config): clipboard lives in `.config/tmux/clip-copy.sh` and
   `clip-paste.sh` (Termux→Wayland→X11→macOS). They discover the real Wayland
   socket because tmux usually starts without `WAYLAND_DISPLAY` and vago's
@@ -64,11 +76,14 @@ that project's own `AGENTS.md`.
   `wayland-0`. Drag-select copies on release; `C-c` in copy mode copies
   (= Cmd+C under kanata). tmux only owns prefix `C-Space`, prefix `C-p` and
   root `M-h`/`M-l`/`S-Left`/`S-Right`, so it does not eat Cmd/Ctrl combos.
-- macOS side: `.wezterm.lua` pins left-Option-as-Meta (needed for tmux `M-h`/
-  `M-l`), adds Cmd+T/W/N/C/V, Cmd+←/→ = Home/End, Cmd+1..9 = tab switch. The
-  right Option key still composes accents. macOS reserves `Ctrl+Space` for
-  input-source switching, which would swallow the tmux prefix — disable that
-  shortcut on the Mac if `C-Space` stops working.
+- macOS side: Ghostty reads the same `~/.config/ghostty/config`
+  (`macos-option-as-alt = left` keeps left Option as Alt/Meta so tmux
+  `M-h`/`M-l` work; right Option still composes accents); install there with
+  `brew install --cask ghostty`. `.wezterm.lua` is kept and pins the same
+  Option-as-Meta behaviour plus Cmd+T/W/N/C/V and Cmd+←/→ = Home/End in case
+  WezTerm is used. macOS reserves `Ctrl+Space` for input-source switching,
+  which would swallow the tmux prefix — disable that shortcut on the Mac if
+  `C-Space` stops working.
 - `~/.config/kxkbrc` must **not** set xkb Alt/Ctrl options anymore — that would
   remap kanata's output a second time. It was deleted (KDE defaults: us/pc105).
 - Ops: `systemctl --user status kanata`, `journalctl --user -u kanata`,
