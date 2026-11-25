@@ -112,11 +112,14 @@ that project's own `AGENTS.md`.
   `Meta+Tab`). In a terminal Command+C/V arrive as Ctrl+C/V (SIGINT, quoted
   insert), so copy is drag-select (tmux copies on release) and paste is
   Ctrl+Shift+V or tmux `C-Space C-p`. App-aware remappers (Kinto/xkeysnail,
-  Toshy/keyd, xremap) can send Ctrl+Shift only inside terminals and can map
-  Cmd+Tab, but on Wayland they need a compositor helper (Toshy ships a KWin
-  script; keyd app mappers have had stuck-modifier bugs) — kanata is
-  kernel-level and cannot see which window has focus. Revisit only if a real
-  terminal Cmd+V becomes worth that complexity.
+  Toshy/xwaykeyz, xremap) can send Ctrl+Shift only inside terminals and can
+  remap Cmd+Tab; on Wayland they need a compositor context helper (Toshy ships
+  a KWin script and lists Kinoite as supported, but its installer layers
+  packages with rpm-ostree and it cannot run alongside kanata, which already
+  owns the devices). Toshy's old stuck-key bug (#738) was closed 2026-11-06
+  with keymapper 1.27.0+. kanata is kernel-level and cannot see which window
+  has focus, so vice-versa a real terminal Cmd+V means swapping keymappers.
+  Revisit only if that is worth it.
 - `~/.config/kxkbrc` must **not** set xkb Alt/Ctrl options anymore — that would
   remap kanata's output a second time. It was deleted (KDE defaults: us/pc105).
 - Ops: `systemctl --user status kanata`, `journalctl --user -u kanata`,
