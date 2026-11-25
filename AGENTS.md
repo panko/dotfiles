@@ -59,7 +59,9 @@ that project's own `AGENTS.md`.
   `flatpak uninstall --user com.mitchellh.ghostty`. Config is
   `~/.config/ghostty/config` (tracked, stowed) and is symlinked into the
   sandbox at `~/.var/app/com.mitchellh.ghostty/config/ghostty`. Theme names are
-  Ghostty's iTerm2 set, e.g. `Catppuccin Mocha` (not `catppuccin-mocha`). KDE's
+  Ghostty's iTerm2 set, exact spelling, e.g. `Catppuccin Mocha`; a slug such as
+  `catppuccin-mocha` warns `theme ... not found` and is only satisfied by a
+  hand-made file under `themes/`. KDE's
   default terminal lives in `kdeglobals`: `TerminalApplication=flatpak run
   com.mitchellh.ghostty` and `TerminalService=com.mitchellh.ghostty.desktop`.
   Konsole is kept installed but unpinned from the icons-only task manager.
@@ -85,6 +87,13 @@ that project's own `AGENTS.md`.
   `wayland-0`. Drag-select copies on release; `C-c` in copy mode copies
   (= Cmd+C under kanata). tmux only owns prefix `C-Space`, prefix `C-p` and
   root `M-h`/`M-l`/`S-Left`/`S-Right`, so it does not eat Cmd/Ctrl combos.
+- X11 clients need KDE's per-login Xwayland cookie (`/run/user/1000/xauth_*`).
+  Shells started by opencode or tmux often have `DISPLAY=:0` but no
+  `XAUTHORITY`, so `xsel` (the clipboard fallback used when a tool does not
+  speak Wayland) dies with `Authorization required, but no authorization
+  protocol specified`. `.local/bin/xsel` is a tracked shim that discovers the
+  cookie before exec'ing the real binary; `~/.bashrc.local` (untracked) also
+  exports `XAUTHORITY` and a discovered `WAYLAND_DISPLAY` for new shells.
 - macOS side: Ghostty reads the same `~/.config/ghostty/config`
   (`macos-option-as-alt = left` keeps left Option as Alt/Meta so tmux
   `M-h`/`M-l` work; right Option still composes accents); install there with
