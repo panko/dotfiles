@@ -28,10 +28,20 @@ that project's own `AGENTS.md`.
   - `.config/kanata/kanata.kbd` — the remap config
   - `.config/systemd/user/kanata.service` — enabled user service,
     `Restart=always` because the device disappears on every KVM switch
-- Requires `prike` in the `input` group (`/dev/input/event*` is `root:input`
-  0660 with **no** uaccess ACL): `sudo usermod -aG input prike`, then re-login.
-  `/dev/uinput` itself is writable via the uaccess ACL from
-  `40-kdeconnect-uinput.rules`.
+- Needs read access to `/dev/input/event*` (`root:input` 0660, and Fedora does
+  **not** grant uaccess on input devices). Handled by a local udev rule,
+  `/etc/udev/rules.d/71-input-uaccess.rules`, containing
+  `SUBSYSTEM=="input", KERNEL=="event*", TAG+="uaccess"`: it grants the active
+  seat user an ACL, so no `input` group membership and no reboot are needed
+  (`udevadm control --reload-rules && udevadm trigger --subsystem-match=input`
+  after editing). `/dev/uinput` is writable via the uaccess ACL from
+  `40-kdeconnect-uinput.rules`. `usermod -aG input prike` also works but needs
+  a reboot before the systemd user manager picks the group up.
+- Detection is `linux-device-detect-mode keyboard-only`; kanata grabs the GSKY
+  keyboard (`event3`, `event6`), the Razer's keyboard interfaces and the
+  Arctis headset node as well. Unmapped keys pass through
+  (`process-unmapped-keys no`), so that is harmless; add
+  `linux-dev-names-include` if a smaller grab set is ever wanted.
 - Positions: far-left `Ctrl`→Control, middle `Win`→Option/Alt, key next to
   spacebar (`Alt`)→Command, emitted as Ctrl so app shortcuts work. Right side
   mirrored (`RAlt`=Command, `RWin`=Option, `RCtrl`=Control). `Caps Lock` tap =
