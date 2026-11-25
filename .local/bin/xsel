@@ -1,0 +1,19 @@
+#!/bin/sh
+# xsel shim for KDE Wayland.
+#
+# Xwayland only accepts clients that present the per-login auth cookie, but
+# shells started by opencode/tmux/systemd-launcher often inherit DISPLAY=:0
+# with no XAUTHORITY. Clipboard helpers that shell out to `xsel` then fail
+# with "Authorization required, but no authorization protocol specified".
+# Discover the cookie (the filename is random per login) and pass it through.
+if [ -z "${XAUTHORITY:-}" ]; then
+	runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+	for f in "$runtime"/xauth_*; do
+		if [ -f "$f" ]; then
+			XAUTHORITY=$f
+			export XAUTHORITY
+			break
+		fi
+	done
+fi
+exec /usr/bin/xsel "$@"
