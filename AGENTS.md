@@ -63,6 +63,15 @@ that project's own `AGENTS.md`.
   default terminal lives in `kdeglobals`: `TerminalApplication=flatpak run
   com.mitchellh.ghostty` and `TerminalService=com.mitchellh.ghostty.desktop`.
   Konsole is kept installed but unpinned from the icons-only task manager.
+- Editing the dock: pinned apps live in
+  `plasma-org.kde.plasma.desktop-appletsrc` →
+  `[Containments][3][Applets][6][Configuration][General] launchers=…`
+  (applet 6 is `org.kde.plasma.icontasks`). Writing that through Plasma's
+  scripting `evaluateScript` + `reloadConfig()` does **not** rebuild the
+  launcher model — the running dock then renders a stale/partial icon set.
+  Always follow such an edit with `systemctl --user restart
+  plasma-plasmashell.service` and verify with a screenshot
+  (`spectacle -b -n -o`), never assume the live applet picked it up.
 - Terminal apps on vago: the Command key **is** Ctrl by the time any terminal
   sees it, so terminal-level actions use the Command+Shift row — Ghostty's
   `Ctrl+Shift+C/V/T/W` (copy/paste/new tab/close tab). GUI apps use plain
