@@ -112,6 +112,12 @@ that project's own `AGENTS.md`.
   buffer is set — this was the "copy in opencode over SSH, Cmd+V on the Mac
   pastes nothing" bug (fixed 2026-12-03). Passthrough copies bypass tmux's own
   buffer, so they paste with Cmd+V/the terminal clipboard, not `prefix C-p`.
+  `extended-keys on` is required for modified keys such as Shift+Enter: with it
+  off (default) tmux never asks the terminal for modifyOtherKeys and collapses
+  Shift+Enter to CR, so opencode's `input.newline` (`shift+return,ctrl+return,
+  alt+return,ctrl+j`) cannot fire. Option+Enter works either way because
+  legacy encoding already sends ESC CR. tmux sends `\e[>4;2m` only at client
+  start, so attached clients must detach/reattach after changing the option.
 - X11 clients need KDE's per-login Xwayland cookie (`/run/user/1000/xauth_*`).
   Shells started by opencode or tmux often have `DISPLAY=:0` but no
   `XAUTHORITY`, so `xsel` (the clipboard fallback used when a tool does not
