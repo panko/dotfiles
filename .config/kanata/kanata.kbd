@@ -46,9 +46,10 @@
   cmdk (multi lctl (layer-while-held cmd) (on-release release-virtualkey cmdalt))
   optk (multi lalt (layer-while-held opt))
   caps (multi f24 (tap-hold 200 150 caps lmet))
-  ;; Cmd+Tab: press the held Alt once, then tap Tab. Alt stays down until
-  ;; Command is released, so KWin sees Ctrl+Alt+Tab and keeps cycling.
-  cmdtab (multi (on-press press-virtualkey cmdalt) tab)
+  ;; Cmd+Tab: press the held Alt, wait 5 ms, then tap Tab. The delay is
+  ;; required: multi/press order puts the Tab before the virtual Alt, and
+  ;; KWin then sees Ctrl+Tab instead of Ctrl+Alt+Tab on the first press.
+  cmdtab (macro (on-press press-virtualkey cmdalt) 5 tab)
 )
 
 (deflayer base

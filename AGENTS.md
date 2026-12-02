@@ -54,7 +54,9 @@ that project's own `AGENTS.md`.
 - `Cmd+Tab` cycling (fixed 2026-12-02): `cmdk` holds Ctrl, the cmd layer's Tab
   (`@cmdtab`) presses a **held** virtual Alt (`defvirtualkeys cmdalt lalt`) and
   taps Tab, and `cmdk`'s `on-release` releases that Alt when Command is
-  released. KWin therefore sees `Ctrl+Alt+Tab` for as long as Command stays
+  released. The 5 ms macro delay is deliberate: plain `multi` emits Tab before
+  the virtual Alt, so the first press arrives as Ctrl+Tab and opens nothing.
+  KWin therefore sees `Ctrl+Alt+Tab` for as long as Command stays
   down, so the switcher cycles; releasing Command commits. `Walk Through
   Windows` carries `Ctrl+Alt+Tab` (reverse `Ctrl+Alt+Shift+Tab`) as extra
   shortcuts in `~/.config/kglobalshortcutsrc` `[kwin]`; Alt+Tab/Meta+Tab
@@ -63,7 +65,9 @@ that project's own `AGENTS.md`.
   home run `.local/bin/kde-window-switcher-shortcuts` (writes the config and
   applies it live). Caveat: Alt stays held until Command is released, so
   release Command before another Command shortcut (holding Command and
-  pressing W after tabbing sends Ctrl+Alt+W, not Ctrl+W).
+  pressing W after tabbing sends Ctrl+Alt+W, not Ctrl+W). Tab is tapped by the
+  macro, so cycle with repeated Cmd+Tab taps; holding Tab does not auto-repeat
+  the list.
 - Terminal on vago is **Ghostty**, installed per-user as a flatpak built locally
   from Ghostty's in-tree manifest (`com.mitchellh.ghostty`, branch `tip`,
   origin `ghostty-origin`): it is not on Flathub and Fedora 45 does not package
