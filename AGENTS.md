@@ -46,10 +46,24 @@ that project's own `AGENTS.md`.
   spacebar (`Alt`)→Command, emitted as Ctrl so app shortcuts work. Right side
   mirrored (`RAlt`=Command, `RWin`=Option, `RCtrl`=Control). `Caps Lock` tap =
   Caps Lock, hold = Super (KDE Meta shortcuts).
-- macOS-isms layered on top: `Cmd+Tab`→`Alt+Tab`, `Cmd+`` ` ``→`Alt+`` ` ``,
+- macOS-isms layered on top: `Cmd+Tab`→`Ctrl+Alt+Tab` with a held Alt
+  (cycles), `Cmd+`` ` ``→`Alt+`` ` ``,
   `Cmd+Space`→`Alt+F1` (launcher), `Cmd+←/→`→`Home`/`End`, `Cmd+↑/↓`→
   `Ctrl+Home/End`, `Option+←/→`→`Ctrl+←/→` (word jump), `Option+Backspace`/
   `Option+Delete`→`Ctrl+Backspace`/`Ctrl+Delete` (word delete).
+- `Cmd+Tab` cycling (fixed 2026-12-02): `cmdk` holds Ctrl, the cmd layer's Tab
+  (`@cmdtab`) presses a **held** virtual Alt (`defvirtualkeys cmdalt lalt`) and
+  taps Tab, and `cmdk`'s `on-release` releases that Alt when Command is
+  released. KWin therefore sees `Ctrl+Alt+Tab` for as long as Command stays
+  down, so the switcher cycles; releasing Command commits. `Walk Through
+  Windows` carries `Ctrl+Alt+Tab` (reverse `Ctrl+Alt+Shift+Tab`) as extra
+  shortcuts in `~/.config/kglobalshortcutsrc` `[kwin]`; Alt+Tab/Meta+Tab
+  remain, so Option+Tab and CapsLock-hold+Tab still cycle too. That file is
+  machine-generated and not tracked: after a KDE shortcut reset or a fresh
+  home run `.local/bin/kde-window-switcher-shortcuts` (writes the config and
+  applies it live). Caveat: Alt stays held until Command is released, so
+  release Command before another Command shortcut (holding Command and
+  pressing W after tabbing sends Ctrl+Alt+W, not Ctrl+W).
 - Terminal on vago is **Ghostty**, installed per-user as a flatpak built locally
   from Ghostty's in-tree manifest (`com.mitchellh.ghostty`, branch `tip`,
   origin `ghostty-origin`): it is not on Flathub and Fedora 45 does not package
@@ -104,22 +118,17 @@ that project's own `AGENTS.md`.
   WezTerm is used. macOS reserves `Ctrl+Space` for input-source switching,
   which would swallow the tmux prefix — disable that shortcut on the Mac if
   `C-Space` stops working.
-- Known limits, measured 2026-11-26: **Command+Tab is single-step.** The cmd
-  layer maps it to `(unmod (lctl) lalt tab)`, so kanata taps Alt and KWin's
-  switcher commits on every press — holding Command only holds Ctrl, so the
-  overlay never stays open to cycle. For cycling use Option+Tab (a real held
-  Alt) or CapsLock-hold+Tab (Super; KWin's `Walk Through Windows` also binds
-  `Meta+Tab`). In a terminal Command+C/V arrive as Ctrl+C/V (SIGINT, quoted
-  insert), so copy is drag-select (tmux copies on release) and paste is
-  Ctrl+Shift+V or tmux `C-Space C-p`. App-aware remappers (Kinto/xkeysnail,
-  Toshy/xwaykeyz, xremap) can send Ctrl+Shift only inside terminals and can
-  remap Cmd+Tab; on Wayland they need a compositor context helper (Toshy ships
-  a KWin script and lists Kinoite as supported, but its installer layers
-  packages with rpm-ostree and it cannot run alongside kanata, which already
-  owns the devices). Toshy's old stuck-key bug (#738) was closed 2026-11-06
-  with keymapper 1.27.0+. kanata is kernel-level and cannot see which window
-  has focus, so vice-versa a real terminal Cmd+V means swapping keymappers.
-  Revisit only if that is worth it.
+- Terminal limits, measured 2026-11-26: in a terminal Command+C/V arrive as
+  Ctrl+C/V (SIGINT, quoted insert), so copy is drag-select (tmux copies on
+  release) and paste is Ctrl+Shift+V or tmux `C-Space C-p`. App-aware
+  remappers (Kinto/xkeysnail, Toshy/xwaykeyz, xremap) can send Ctrl+Shift only
+  inside terminals and can remap Cmd+Tab per app; on Wayland they need a
+  compositor context helper (Toshy ships a KWin script and lists Kinoite as
+  supported, but its installer layers packages with rpm-ostree and it cannot
+  run alongside kanata, which already owns the devices). Toshy's old stuck-key
+  bug (#738) was closed 2026-11-06 with keymapper 1.27.0+. kanata is
+  kernel-level and cannot see which window has focus, so vice-versa a real
+  terminal Cmd+V means swapping keymappers. Revisit only if that is worth it.
 - `~/.config/kxkbrc` must **not** set xkb Alt/Ctrl options anymore — that would
   remap kanata's output a second time. It was deleted (KDE defaults: us/pc105).
 - Ops: `systemctl --user status kanata`, `journalctl --user -u kanata`,

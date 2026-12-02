@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Add Ctrl+Alt+Tab / Ctrl+Alt+Shift+Tab as extra KWin window-switcher
+# shortcuts, keeping the stock Alt+Tab / Meta+Tab ones.
+#
+# Why: kanata's Command key emits Ctrl, and the cmd layer's Tab presses a
+# held virtual Alt (see .config/kanata/kanata.kbd). While Command is held,
+# KWin therefore receives Ctrl+Alt+Tab, which is what lets the switcher stay
+# open and cycle. This is the one keyboard setting that does not live in a
+# stowed config file: kglobalshortcutsrc is machine-generated, so this script
+# is the reproducible artifact. It is idempotent and applies the change live.
+set -euo pipefail
+
+tab=$((0x01000001))
+ctrl=$((0x04000000))
+alt=$((0x08000000))
+shift=$((0x02000000))
+meta=$((0x10000000))
+
+alt_tab=$((tab | alt))
+meta_tab=$((tab | meta))
+ctrl_alt_tab=$((tab | ctrl | alt))
+alt_shift_tab=$((tab | alt | shift))
+meta_shift_tab=$((tab | meta | shift))
+ctrl_alt_shift_tab=$((tab | ctrl | alt | shift))
+
+# Persist for the next login. KConfig entries are
+#   <current shortcuts>,<default shortcuts>,<friendly name>
+# with a real tab between multiple shortcuts (use ANSI-C quoting so
+# kwriteconfig6 stores the canonical \t escape, not a doubled backslash).
+forward=$'Alt+Tab\tCtrl+Alt+Tab\tMeta+Tab,Alt+Tab\tMeta+Tab,Walk Through Windows'
+reverse=$'Alt+Shift+Tab\tCtrl+Alt+Shift+Tab\tMeta+Shift+Tab,Alt+Shift+Tab\tMeta+Shift+Tab,Walk Through Windows (Reverse)'
+kwriteconfig6 --file kglobalshortcutsrc --group kwin \
+    --key "Walk Through Windows" "$forward"
+kwriteconfig6 --file kglobalshortcutsrc --group kwin \
+    --key "Walk Through Windows (Reverse)" "$reverse"
+
+if ! busctl --user status org.kde.kglobalaccel >/dev/null 2>&1; then
+    echo "kglobalaccel is not running; shortcuts saved for next login" >&2
+    exit 0
+fi
+
+# Apply to the running compositor too (KGlobalAccel is inside kwin_wayland).
+busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel \
+    setForeignShortcut asai 4 kwin "Walk Through Windows" KWin "Walk Through Windows" \
+    3 "$alt_tab" "$meta_tab" "$ctrl_alt_tab"
+busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel \
+    setForeignShortcut asai 4 kwin "Walk Through Windows (Reverse)" KWin "Walk Through Windows (Reverse)" \
+    3 "$alt_shift_tab" "$meta_shift_tab" "$ctrl_alt_shift_tab"
+
+echo "KWin window switcher: Ctrl+Alt+Tab (reverse Ctrl+Alt+Shift+Tab) added"

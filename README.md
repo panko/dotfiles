@@ -17,6 +17,7 @@ Neovim (LazyVim) and WezTerm.
 | `.wezterm.lua` | WezTerm |
 | `.config/kanata/kanata.kbd` | kanata: macOS-style key layout on the KVM keyboard |
 | `.config/systemd/user/kanata.service` | user service that keeps kanata running |
+| `.local/bin/kde-window-switcher-shortcuts` | extra KWin `Ctrl+Alt+Tab` shortcuts for kanata's Cmd+Tab |
 | `.config/ghostty/config` | Ghostty: font, Catppuccin Mocha, macOS Option-as-Alt |
 | `.config/tmux/clip-copy.sh`, `clip-paste.sh` | tmux → system clipboard (Termux/Wayland/X11/macOS) |
 | `AGENTS.md` | OpenCode instructions for this host / home lab |
