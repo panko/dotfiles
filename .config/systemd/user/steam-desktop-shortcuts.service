@@ -1,0 +1,9 @@
+[Unit]
+Description=Sync Steam Flatpak game shortcuts to the host app menu and Desktop
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/steam-desktop-shortcuts
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Mirror Steam (Flatpak) desktop shortcuts to the host app menu and ~/Desktop.
+#
+# Steam is sandboxed, so the .desktop files it creates for games (Library ->
+# right-click a game -> Manage -> Add desktop shortcut) land in
+# ~/.var/app/com.valvesoftware.Steam/.local/share/applications and are
+# invisible to the host. This copies each one out, rewriting Exec=steam ... to
+# "flatpak run ..." so it works outside the sandbox. Generated host files carry
+# a marker line and are removed once the matching Steam shortcut is gone.
+set -euo pipefail
+
+app_id=com.valvesoftware.Steam
+sandbox_home="$HOME/.var/app/$app_id"
+src_dir="$sandbox_home/.local/share/applications"
+app_dir="$HOME/.local/share/applications"
+desktop_dir="${XDG_DESKTOP_DIR:-$HOME/Desktop}"
+marker="X-Steam-Flatpak-Sync=true"
+
+mkdir -p "$app_dir" "$desktop_dir"
+
+# appid -> sandbox .desktop file that Steam currently provides
+declare -A wanted=()
+
+shopt -s nullglob
+for src in "$src_dir"/*.desktop; do
+    [[ -f $src ]] || continue
+    appid=$(sed -n 's|^Exec=steam steam://rungameid/\([0-9][0-9]*\).*|\1|p' "$src" | head -n1)
+    [[ -n $appid ]] || continue
+    wanted[$appid]=$src
+done
+
+write_entry() {
+    local appid=$1 src=$2 dest=$3 name comment icon tmp
+    name=$(sed -n 's/^Name=//p' "$src" | head -n1)
+    comment=$(sed -n 's/^Comment=//p' "$src" | head -n1)
+    icon="$sandbox_home/.local/share/icons/hicolor/256x256/apps/steam_icon_${appid}.png"
+    [[ -f $icon ]] || icon="$sandbox_home/.local/share/icons/hicolor/128x128/apps/steam_icon_${appid}.png"
+
+    tmp="${dest}.tmp.$$"
+    cat >"$tmp" <<EOF
+[Desktop Entry]
+Type=Application
+Name=${name}
+Comment=${comment:-Play this game on Steam}
+Exec=/usr/bin/flatpak run ${app_id} steam://rungameid/${appid}
+Icon=${icon}
+Terminal=false
+Categories=Game;
+${marker}
+EOF
+    chmod 755 "$tmp"
+    mv -f "$tmp" "$dest"
+}
+
+for appid in "${!wanted[@]}"; do
+    write_entry "$appid" "${wanted[$appid]}" "$app_dir/steam-$appid.desktop"
+    write_entry "$appid" "${wanted[$appid]}" "$desktop_dir/steam-$appid.desktop"
+done
+
+# Drop host entries whose Steam shortcut no longer exists.
+for stale in "$app_dir"/steam-*.desktop "$desktop_dir"/steam-*.desktop; do
+    [[ -f $stale ]] || continue
+    grep -qxF "$marker" "$stale" || continue
+    appid=${stale##*/steam-}
+    appid=${appid%.desktop}
+    [[ -n ${wanted[$appid]+x} ]] || rm -f -- "$stale"
+done
+
+if command -v kbuildsycoca6 >/dev/null 2>&1; then
+    kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
+fi

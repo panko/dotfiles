@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Steam Flatpak shortcuts folder for changes
+
+[Path]
+PathModified=%h/.var/app/com.valvesoftware.Steam/.local/share/applications
+Unit=steam-desktop-shortcuts.service
+
+[Install]
+WantedBy=default.target
