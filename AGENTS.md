@@ -105,6 +105,13 @@ that project's own `AGENTS.md`.
   `wayland-0`. Drag-select copies on release; `C-c` in copy mode copies
   (= Cmd+C under kanata). tmux only owns prefix `C-Space`, prefix `C-p` and
   root `M-h`/`M-l`/`S-Left`/`S-Right`, so it does not eat Cmd/Ctrl combos.
+  `allow-passthrough on` is required for TUIs that wrap their OSC 52 in a tmux
+  DCS passthrough: opencode/opentui detects tmux (XTVERSION) and emits
+  `\ePtmux;\e\e]52;c;…\e\\`. With passthrough off tmux drops that silently, so
+  the app reports "copied" while neither the terminal clipboard nor a tmux
+  buffer is set — this was the "copy in opencode over SSH, Cmd+V on the Mac
+  pastes nothing" bug (fixed 2026-12-03). Passthrough copies bypass tmux's own
+  buffer, so they paste with Cmd+V/the terminal clipboard, not `prefix C-p`.
 - X11 clients need KDE's per-login Xwayland cookie (`/run/user/1000/xauth_*`).
   Shells started by opencode or tmux often have `DISPLAY=:0` but no
   `XAUTHORITY`, so `xsel` (the clipboard fallback used when a tool does not
